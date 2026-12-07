@@ -1332,6 +1332,8 @@ typedef enum {
 /* If supplied, match tells which identity matched the UE. */
 mme_ue_t *mme_ue_find_by_message(
         const ogs_nas_eps_message_t *message, mme_ue_match_e *match);
+mme_ue_t *mme_ue_find_by_s_tmsi(
+        ogs_nas_eps_guti_t *nas_guti, mme_ue_match_e *match);
 
 /* Which procedure supplied the IMSI - logged at the OLD UE context
  * migration, so we can tell which callers actually reach it. */

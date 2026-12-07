@@ -551,9 +551,8 @@ void s1ap_handle_initial_ue_message(mme_enb_t *enb, ogs_s1ap_message_t *message)
             ogs_nas_eps_guti_t nas_guti;
             memset(&nas_guti, 0, sizeof(ogs_nas_eps_guti_t));
 
-            /* Use the first configured plmn_id and mme group id */
-            ogs_nas_from_plmn_id(&nas_guti.nas_plmn_id,
-                    &served_gummei->plmn_id[0]);
+            /* Use the first configured mme group id.
+             * mme_ue_find_by_s_tmsi() tries each PLMN. */
             nas_guti.mme_gid = served_gummei->mme_gid[0];
 
             /* size must be 1 */
@@ -586,7 +585,7 @@ void s1ap_handle_initial_ue_message(mme_enb_t *enb, ogs_s1ap_message_t *message)
             memcpy(&nas_guti.m_tmsi, S_TMSI->m_TMSI.buf, S_TMSI->m_TMSI.size);
             nas_guti.m_tmsi = be32toh(nas_guti.m_tmsi);
 
-            mme_ue_from_stmsi = mme_ue_find_by_guti(&nas_guti);
+            mme_ue_from_stmsi = mme_ue_find_by_s_tmsi(&nas_guti, NULL);
             if (!mme_ue_from_stmsi) {
                 ogs_info("Unknown UE by S_TMSI[G:%d,C:%d,M_TMSI:0x%x]",
                         nas_guti.mme_gid, nas_guti.mme_code, nas_guti.m_tmsi);

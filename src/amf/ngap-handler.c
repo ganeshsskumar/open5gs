@@ -605,9 +605,8 @@ void ngap_handle_initial_ue_message(amf_gnb_t *gnb, ogs_ngap_message_t *message)
 
         memset(&nas_guti, 0, sizeof(ogs_nas_5gs_guti_t));
 
-        /* Use the first configured plmn_id and mme group id */
-        ogs_nas_from_plmn_id(&nas_guti.nas_plmn_id,
-                &amf_self()->served_guami[0].plmn_id);
+        /* amf_ue_find_by_s_tmsi() replaces this region and fills in
+         * the PLMN of each served GUAMI. */
         region = amf_self()->served_guami[0].amf_id.region;
 
         /* Getting from 5G-S_TMSI */
@@ -620,7 +619,7 @@ void ngap_handle_initial_ue_message(amf_gnb_t *gnb, ogs_ngap_message_t *message)
         ogs_asn_OCTET_STRING_to_uint32(&FiveG_S_TMSI->fiveG_TMSI, &m_tmsi);
         nas_guti.m_tmsi = m_tmsi;
 
-        amf_ue = amf_ue_find_by_guti(&nas_guti);
+        amf_ue = amf_ue_find_by_s_tmsi(&nas_guti, NULL);
         if (!amf_ue) {
             ogs_info("Unknown UE by 5G-S_TMSI[AMF_ID:0x%x,M_TMSI:0x%x]",
                 ogs_amf_id_hexdump(&nas_guti.amf_id), nas_guti.m_tmsi);

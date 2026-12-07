@@ -1156,6 +1156,8 @@ typedef enum {
 /* If supplied, match tells which identity matched the UE. */
 amf_ue_t *amf_ue_find_by_message(
         ogs_nas_5gs_message_t *message, amf_ue_match_e *match);
+amf_ue_t *amf_ue_find_by_s_tmsi(
+        ogs_nas_5gs_guti_t *nas_guti, amf_ue_match_e *match);
 void amf_ue_set_suci(amf_ue_t *amf_ue,
         ogs_nas_5gs_mobile_identity_t *mobile_identity);
 void amf_ue_set_supi(amf_ue_t *amf_ue, char *supi);

@@ -2002,6 +2002,26 @@ amf_ue_t *amf_ue_find_by_guti(ogs_nas_5gs_guti_t *guti)
     return find_ue_by_guti(guti, false, NULL);
 }
 
+/* A 5G-S-TMSI has no PLMN or AMF region, and the 5G-GUTI uses the GUAMI
+ * of the UE's home PLMN. Try each served GUAMI. */
+amf_ue_t *amf_ue_find_by_s_tmsi(
+        ogs_nas_5gs_guti_t *guti, amf_ue_match_e *match)
+{
+    amf_ue_t *amf_ue = NULL;
+    int i;
+
+    ogs_assert(guti);
+
+    for (i = 0; i < amf_self()->num_of_served_guami && !amf_ue; i++) {
+        ogs_nas_from_plmn_id(&guti->nas_plmn_id,
+                &amf_self()->served_guami[i].plmn_id);
+        guti->amf_id.region = amf_self()->served_guami[i].amf_id.region;
+        amf_ue = find_ue_by_guti(guti, false, match);
+    }
+
+    return amf_ue;
+}
+
 amf_ue_t *amf_ue_find_by_suci(char *suci)
 {
     ogs_assert(suci);
@@ -2158,19 +2178,15 @@ amf_ue_t *amf_ue_find_by_message(
                 (ogs_nas_5gs_mobile_identity_s_tmsi_t *)mobile_identity->buffer;
             ogs_assert(mobile_identity_s_tmsi);
 
-            /* Use the first configured plmn_id and mme group id */
-            ogs_nas_from_plmn_id(&nas_guti.nas_plmn_id,
-                    &amf_self()->served_guami[0].plmn_id);
-            nas_guti.amf_id.region = amf_self()->served_guami[0].amf_id.region;
-
-            /* Getting from S_TMSI */
+            /* Getting from S_TMSI. amf_ue_find_by_s_tmsi() fills in the
+             * PLMN and region of each served GUAMI. */
             nas_guti.amf_id.set1 = mobile_identity_s_tmsi->set1;
             nas_guti.amf_id.set2 = mobile_identity_s_tmsi->set2;
             nas_guti.amf_id.pointer = mobile_identity_s_tmsi->pointer;
 
             nas_guti.m_tmsi = be32toh(mobile_identity_s_tmsi->m_tmsi);
 
-            amf_ue = find_ue_by_guti(&nas_guti, false, match);
+            amf_ue = amf_ue_find_by_s_tmsi(&nas_guti, match);
             if (amf_ue) {
                 ogs_info("[%s] Known UE by 5G-S_TMSI[AMF_ID:0x%x,M_TMSI:0x%x]",
                     amf_ue->suci ? amf_ue->suci : "Unknown",
